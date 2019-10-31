@@ -31,7 +31,7 @@ class OpenStaDB : public Sta
 public:
   OpenStaDB();
   void init(dbDatabase *db);
-  OpenDBNetwork *openDbNetwork();
+  OpenDBNetwork *dbNetwork();
 
 protected:
   virtual void makeNetwork();
