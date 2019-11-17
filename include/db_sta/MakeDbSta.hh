@@ -19,12 +19,19 @@ class dbDatabase;
 }
 
 namespace sta {
-
 class dbSta;
+}
 
-dbSta *
-makeDbSta(odb::dbDatabase *db,
-	  Tcl_Interp *interp);
+namespace ord {
+
+class OpenRoad;
+
+sta::dbSta *
+makeDbSta();
+void
+deleteDbSta(sta::dbSta *sta);
+void
+initDbSta(OpenRoad *openroad);
 
 } // namespace
 #endif
