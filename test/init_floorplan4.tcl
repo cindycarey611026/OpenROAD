@@ -1,4 +1,4 @@
-# init_floorplan
+# init_floorplan -core_area non-multiples of site size
 source "helpers.tcl"
 read_lef liberty1.lef
 read_def reg1.def
