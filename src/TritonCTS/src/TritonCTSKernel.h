@@ -65,11 +65,15 @@ public:
         void forEachBuilder(const std::function<void(const TreeBuilder*)> func) const;
 
 private:
+        void printHeader() const;
         void importCharacterization();
         void checkCharacterization();
         void findClockRoots();
         void populateTritonCts();
         void buildClockTrees();
+        void runPostCtsOpt();
+        void writeDataToDb();
+        void printFooter() const;
         
         CtsOptions _options;
         DbWrapper  _dbWrapper;
