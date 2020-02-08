@@ -29,7 +29,6 @@
 // ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 
-#ifdef OPENROAD_BUILD
 #ifndef __PSN_MAKE_OPEN_PHY_SYN__
 #define __PSN_MAKE_OPEN_PHY_SYN__
 
@@ -50,5 +49,4 @@ void deletePsn(psn::Psn* psn);
 void initPsn(OpenRoad* openroad);
 
 } // namespace ord
-#endif
 #endif
