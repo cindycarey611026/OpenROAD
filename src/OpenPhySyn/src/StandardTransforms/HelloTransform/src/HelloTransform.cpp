@@ -30,7 +30,7 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 #include "HelloTransform.hpp"
-#include <OpenPhySyn/PsnLogger/PsnLogger.hpp>
+#include <OpenPhySyn/PsnLogger.hpp>
 #include <algorithm>
 #include <cmath>
 
