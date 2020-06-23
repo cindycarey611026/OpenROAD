@@ -10,4 +10,3 @@ set_wire_rc -layer metal2
 estimate_parasitics -placement
 
 report_checks
-
