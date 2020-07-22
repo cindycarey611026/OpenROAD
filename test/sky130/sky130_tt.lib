@@ -333402,4 +333402,105 @@ library ("sky130_fd_sc_hs__tt_025C_1v80") {
         }
     }
 
+  /* cherry */
+  cell (sky130_fd_sc_hs__fill_1) {
+
+	drive_strength     	: 1;
+
+	area               	: 1.5984;
+	dont_touch		: true;
+	dont_use		: true;
+
+	pg_pin(VGND) {
+		voltage_name : VGND;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VNB) {
+		voltage_name : VNB;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VPB) {
+		voltage_name : VPB;
+		pg_type      : primary_power;
+	}
+	pg_pin(VPWR) {
+		voltage_name : VPWR;
+		pg_type      : primary_power;
+	}
+  }
+  cell (sky130_fd_sc_hs__fill_2) {
+
+	drive_strength     	: 1;
+
+	area               	: 3.2634;
+	dont_touch		: true;
+	dont_use		: true;
+
+	pg_pin(VGND) {
+		voltage_name : VGND;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VNB) {
+		voltage_name : VNB;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VPB) {
+		voltage_name : VPB;
+		pg_type      : primary_power;
+	}
+	pg_pin(VPWR) {
+		voltage_name : VPWR;
+		pg_type      : primary_power;
+	}
+  }
+  cell (sky130_fd_sc_hs__fill_4) {
+
+	drive_strength     	: 1;
+
+	area               	: 6.3936;
+	dont_touch		: true;
+	dont_use		: true;
+
+	pg_pin(VGND) {
+		voltage_name : VGND;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VNB) {
+		voltage_name : VNB;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VPB) {
+		voltage_name : VPB;
+		pg_type      : primary_power;
+	}
+	pg_pin(VPWR) {
+		voltage_name : VPWR;
+		pg_type      : primary_power;
+	}
+      }
+      cell (sky130_fd_sc_hs__fill_8) {
+
+	drive_strength     	: 1;
+
+	area               	: 12.7872;
+	dont_touch		: true;
+	dont_use		: true;
+
+	pg_pin(VGND) {
+		voltage_name : VGND;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VNB) {
+		voltage_name : VNB;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VPB) {
+		voltage_name : VPB;
+		pg_type      : primary_power;
+	}
+	pg_pin(VPWR) {
+		voltage_name : VPWR;
+		pg_type      : primary_power;
+	}
+  }
 }
