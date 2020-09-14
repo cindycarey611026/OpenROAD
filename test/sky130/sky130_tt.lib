@@ -333504,7 +333504,7 @@ library ("sky130_fd_sc_hs__tt_025C_1v80") {
 	}
   }
 
-      // Added by cherry 09/12/2020
+      comment : "Added by cherry 09/12/2020"
       cell (sky130_fd_sc_hs__diode_2) {
 
 	drive_strength     	: 1;
