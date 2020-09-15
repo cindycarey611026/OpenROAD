@@ -333503,4 +333503,27 @@ library ("sky130_fd_sc_hs__tt_025C_1v80") {
 		pg_type      : primary_power;
 	}
   }
+
+      /* Added by cherry 09/12/2020 */
+      cell (sky130_fd_sc_hs__diode_2) {
+
+	drive_strength     	: 1;
+
+	area               	: 3.1968;
+	dont_touch		: true;
+	dont_use		: true;
+
+        pin ("DIODE") {
+            direction : "input";
+            capacitance : 0.0023800000;
+	}
+	pg_pin(VGND) {
+		voltage_name : VGND;
+		pg_type      : primary_ground;
+	}
+	pg_pin(VPWR) {
+		voltage_name : VPWR;
+		pg_type      : primary_power;
+	}
+      }
 }
