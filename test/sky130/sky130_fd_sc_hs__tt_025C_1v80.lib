@@ -1,3 +1,4 @@
+/* cherry move default_operating_conditions after typ operating cond definition */
 library ("sky130_fd_sc_hs__tt_025C_1v80") {
     technology("cmos");
     delay_model : "table_lookup";
@@ -16,13 +17,13 @@ library ("sky130_fd_sc_hs__tt_025C_1v80") {
     default_max_transition : 1.0000000000;
     default_output_pin_cap : 0.0000000000;
     default_leakage_power_density : 0.0000000000;
-    default_operating_conditions : "typ";
     operating_conditions ("typ") {
         voltage : 1.8000000000;
         process : 1.0000000000;
         temperature : 25.000000000;
         tree_type : "balanced_tree";
     }
+    default_operating_conditions : "typ";
     /* Wire load tables */
 
     wire_load("Small") {
