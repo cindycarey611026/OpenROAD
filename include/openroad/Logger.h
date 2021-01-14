@@ -43,9 +43,8 @@
 #include <cstdlib>
 
 #include "spdlog/spdlog.h"
-#include "spdlog/fmt/ostr.h"
 
-namespace utl {
+namespace ord {
 
 #define FOREACH_TOOL(X) \
     X(ANT) \
@@ -214,4 +213,4 @@ class Logger
 #undef GENERATE_ENUM
 #undef GENERATE_STRING
 
-}  // namespace utl
+}  // namespace ord
