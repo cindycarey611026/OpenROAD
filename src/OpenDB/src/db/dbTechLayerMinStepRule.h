@@ -45,7 +45,6 @@ class dbIStream;
 class dbOStream;
 class dbDiff;
 class _dbDatabase;
-class _dbTechLayer;
 // User Code Begin Classes
 // User Code End Classes
 
@@ -70,11 +69,10 @@ class _dbTechLayerMinStepRule : public _dbObject
 
   dbTechLayerMinStepRuleFlags _flags;
   int                         _min_step_length;
-  int                         _max_edges;
+  uint                        _max_edges;
   int                         _min_adj_length1;
   int                         _min_adj_length2;
   int                         _min_between_length;
-  dbId<_dbTechLayer>          _layer;
 
   // User Code Begin fields
   // User Code End fields
