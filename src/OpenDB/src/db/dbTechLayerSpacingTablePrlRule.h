@@ -37,8 +37,8 @@
 #include "dbVector.h"
 #include "odb.h"
 // User Code Begin includes
-#include <tuple>
 #include <map>
+#include <tuple>
 // User Code End includes
 
 namespace odb {
@@ -74,7 +74,7 @@ class _dbTechLayerSpacingTablePrlRule : public _dbObject
   dbVector<std::tuple<int, int, int>> _influence_tbl;
 
   // User Code Begin fields
-  std::map<uint,std::pair<int,int>>    _within_tbl;
+  std::map<uint, std::pair<int, int>> _within_tbl;
   // User Code End fields
   _dbTechLayerSpacingTablePrlRule(_dbDatabase*,
                                   const _dbTechLayerSpacingTablePrlRule& r);
@@ -91,11 +91,11 @@ class _dbTechLayerSpacingTablePrlRule : public _dbObject
                    const _dbTechLayerSpacingTablePrlRule& rhs) const;
   void out(dbDiff& diff, char side, const char* field) const;
   // User Code Begin methods
-  
+
   uint getWidthIdx(const int width) const;
-  
+
   uint getLengthIdx(const int length) const;
-  
+
   // User Code End methods
 };
 dbIStream& operator>>(dbIStream& stream, _dbTechLayerSpacingTablePrlRule& obj);
