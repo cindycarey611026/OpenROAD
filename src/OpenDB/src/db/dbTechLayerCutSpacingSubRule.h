@@ -50,7 +50,6 @@ class _dbDatabase;
 
 struct dbTechLayerCutSpacingSubRuleFlags
 {
-  bool _max_x_y : 1;
   bool _center_to_center : 1;
   bool _same_net : 1;
   bool _same_metal : 1;
@@ -67,7 +66,7 @@ struct dbTechLayerCutSpacingSubRuleFlags
   bool _except_same_via : 1;
   bool _above : 1;
   bool _except_two_edges : 1;
-  uint _spare_bits : 12;
+  uint _spare_bits : 13;
 };
 // User Code Begin structs
 // User Code End structs
@@ -79,6 +78,7 @@ class _dbTechLayerCutSpacingSubRule : public _dbObject
   // User Code End enums
 
   dbTechLayerCutSpacingSubRuleFlags _flags;
+  int                               _cut_spacing;
   char*                             _second_layer_name;
   uint _num_cuts;  // EXACTALIGNED exactAlignedCut | EXCEPTSAMEVIA numCuts
   int  _within;    // WITHIN cutWithin | PARALLELWITHIN within |
