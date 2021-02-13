@@ -211,6 +211,7 @@ private:
   double* netTable_;
   int verbose_;
   bool fenceRegionMode_;
+  int solCount_;
 };
 
 class Layout
