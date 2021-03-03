@@ -87,7 +87,7 @@ class Partition
             double _height,
             MacroPlacer *macro_placer,
             utl::Logger* log);
-  Partition(const Partition& prev);
+  Partition(const Partition& prev) = default;
 
   void fillNetlistTable(MacroPartMap& macroPartMap);
   // Call Parquet to have annealing solution
