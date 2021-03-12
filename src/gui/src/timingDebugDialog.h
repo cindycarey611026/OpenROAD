@@ -39,6 +39,7 @@
 
 #include "opendb/db.h"
 #include "staGui.h"
+#include "timingReportDialog.h"
 #include "ui_timingDebug.h"
 
 namespace ord {
@@ -61,7 +62,7 @@ class TimingDebugDialog : public QDialog, public Ui::TimingDialog
  public slots:
   void accept();
   void reject();
-  void populateTimingPaths(odb::dbBlock* block);
+  bool populateTimingPaths(odb::dbBlock* block);
 
   void showPathDetails(const QModelIndex& index);
   void highlightPathStage(const QModelIndex& index);
@@ -72,6 +73,7 @@ class TimingDebugDialog : public QDialog, public Ui::TimingDialog
   void showPrevPath();
   void showPathIndex(int pathId = 0);
   void showRequestedPath();
+  void showTimingReportDialog();
 
   void handleDbChange(QString change_type, std::vector<odb::dbObject*> objects);
 
@@ -80,5 +82,6 @@ class TimingDebugDialog : public QDialog, public Ui::TimingDialog
   TimingPathDetailModel* path_details_model_;
   TimingPathRenderer* path_renderer_;
   GuiDBChangeListener* dbchange_listener_;
+  TimingReportDialog* timing_report_dlg_;
 };
 }  // namespace gui
