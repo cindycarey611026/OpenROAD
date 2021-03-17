@@ -51,18 +51,29 @@ namespace cts {
 class TreeBuilder
 {
  public:
-  TreeBuilder(CtsOptions* options, Clock& clk)
-      : _options(options), _clock(clk) { }
+  TreeBuilder(CtsOptions* options, Clock& clk, TreeBuilder* parent)
+      : _options(options), _clock(clk), _parent(parent)
+  {
+    if (parent)
+      parent->_children.emplace_back(this);
+  }
 
   virtual void run() = 0;
   void setTechChar(TechChar& techChar) { _techChar = &techChar; }
   const Clock& getClock() const { return _clock; }
   Clock& getClock() { return _clock; }
+  void addChild(TreeBuilder* child) { _children.emplace_back(child); }
+  std::vector<TreeBuilder*> getChildren() const { return _children; }
+  TreeBuilder* getParent() const { return _parent; }
+  unsigned treeLevels() const { return _treeLevels; }
 
  protected:
   CtsOptions* _options = nullptr;
   Clock _clock;
   TechChar* _techChar = nullptr;
+  TreeBuilder* _parent;
+  std::vector <TreeBuilder *> _children;
+  unsigned _treeLevels = 0;
 };
 
 }  // namespace cts
