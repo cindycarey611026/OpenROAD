@@ -6,8 +6,8 @@ read_lef blocked_region.lef
 
 read_def blocked_region.def
 
-define_pin_shape_pattern -layer met5 -x_step 3.4 -y_step 3.4 -origin { 100 100 } -size { 1.6 2.5 }
-set_io_pin_constraint -pin_names {clk resp_val} -region "up:{200 200 1500 1500}"
+define_pin_shape_pattern -layer met5 -x_step 6.8 -y_step 6.8 -origin { 50 50 } -size { 1.6 2.5 }
+set_io_pin_constraint -pin_names {clk resp_val req_val resp_rdy reset req_rdy} -region "up:*"
 
 place_pins -hor_layer met3 -ver_layer met2
 
