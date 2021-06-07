@@ -49,7 +49,7 @@ class frBlockage : public frBlockObject
   // others
   frBlockObjectEnum typeId() const override { return frcBlockage; }
 
- protected:
+ private:
   std::unique_ptr<frPin> pin_;
   frCoord design_rule_width_;
 
