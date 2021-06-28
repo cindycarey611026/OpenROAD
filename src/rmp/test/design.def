@@ -8,28 +8,27 @@ DIEAREA ( 0 0 ) ( 0 0 ) ;
 
 
 COMPONENTS 12 ;
-- _g0_ AND2_X1 ;
-- _g1_ AND2_X1 ;
-- _g2_ OR2_X1 ;
-- _64017_ LOGIC1_X1 ;
-- _64018_ LOGIC0_X1 ;
+- _i1_ AND2_X1 ;
+- _i2_ AND2_X1 ;
+- _i3_ OR2_X1 ;
 END COMPONENTS
 
 PINS 12 ;
-- inp0 + NET inp0 + DIRECTION INPUT ;
-- inp1 + NET inp1 + DIRECTION INPUT ;
-- inp2 + NET inp2 + DIRECTION INPUT ;
+- inp1 + NET n1 + DIRECTION INPUT ;
+- inp2 + NET n2 + DIRECTION INPUT ;
+- inp3 + NET n3 + DIRECTION INPUT ;
+- inp4 + NET n4 + DIRECTION INPUT ;
+- out1 + NET n7 + DIRECTION OUTPUT ;
 END PINS
 
 NETS 24 ;
-- inp0 ( _g0_ A1 ) ( PIN inp0 ) ;
-- inp1 ( _g1_ A1 )  ( PIN inp1 ) ;
-- inp1 ( _g2_ A1 ) ( PIN inp2 ) ;
-- hinet ( _64017_ Z ) ;
-- lonet ( _64018_ Z ) ( _g0_ A2 ) ;
-- w1 ( _g1_ ZN ) ( _g2_ A2 ) ;
-- w0 ( _g0_ ZN ) ( _g1_ A2 ) ; 
-- w2 ( _g2_ ZN ) ;
+- n1 ( _i1_ A1 ) ( PIN inp1 ) ;
+- n2 ( _i1_ A2 )  ( PIN inp2 ) ;
+- n3 ( _i2_ A1 ) ( PIN inp3 ) ;
+- n4 ( _i2_ A2 ) ( PIN inp4 ) ;
+- n5 ( _i1_ ZN ) ( _i3_ A1 ) ;
+- n6 ( _i2_ ZN ) ( _i3_ A2 ) ; 
+- n7 ( _i3_ ZN ) ( PIN out1 ) ;
 END NETS
 
 END DESIGN
