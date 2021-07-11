@@ -1,7 +1,28 @@
 #include "opendb/db.h"
 #include "autocluster.h"
+#include "sta/ArcDelayCalc.hh"
+#include "sta/Bfs.hh"
+#include "sta/Corner.hh"
+#include "sta/DcalcAnalysisPt.hh"
+#include "sta/ExceptionPath.hh"
+#include "sta/FuncExpr.hh"
+#include "sta/Graph.hh"
+#include "sta/GraphDelayCalc.hh"
 #include "sta/Liberty.hh"
+#include "sta/Network.hh"
+#include "sta/PathAnalysisPt.hh"
+#include "sta/PathEnd.hh"
+#include "sta/PathExpanded.hh"
+#include "sta/PathRef.hh"
+#include "sta/PatternMatch.hh"
 #include "sta/PortDirection.hh"
+#include "sta/Sdc.hh"
+#include "sta/Search.hh"
+#include "sta/Sequential.hh"
+#include "sta/SearchPred.hh"
+#include "sta/Sta.hh"
+#include "sta/Units.hh"
+
 #ifdef PARTITIONERS
 #include "MLPart.h"
 #endif
@@ -51,6 +72,8 @@ using odb::dbSet;
 using odb::dbSigType;
 using odb::dbStringProperty;
 using odb::Rect;
+using odb::dbITerm;
+using odb::dbBTerm;
 
 using sta::Cell;
 using sta::Instance;
@@ -123,10 +146,12 @@ Metric AutoClusterMgr::computeMetrics(sta::Instance* inst)
       Cell* cell = network_->cell(child);
       const char* cell_name = network_->name(cell);
       dbMaster* master = db_->findMaster(cell_name);
-      if (master->isBlock())
+      if (master->isBlock()) {
         num_macro += 1;
-      else
+        macros_.push_back(child);
+      } else {
         num_inst += 1;
+      }
     }
   }
   Metric metric = Metric(area, num_macro, num_inst);
@@ -1353,6 +1378,245 @@ void AutoClusterMgr::mergeMacroUtil(string parent_name,
   merge_cluster_list_.clear();
 }
 
+// Timing-driven related functions
+// Sequential Graph based timing driven
+void AutoClusterMgr::findAdjacencies()
+{
+  sta_->ensureLevelized();
+  sta_->ensureClkNetwork();
+  sta::SearchPred2 srch_pred(sta_);
+  sta::BfsFwdIterator bfs(sta::BfsIndex::other, &srch_pred, sta_);
+
+  // seed the BFS
+  seedFaninBfs(bfs);
+  
+  // Propagate fanins through register D->Q
+  for(int i = 0; i < num_hops_; i++) {
+    findFanins(bfs);
+    logger_->info(PAR, 490, "Number of hops:  {}", i + 1);
+    addTimingWeight(1.0 / (i + 1.0));
+    copyFaninsAcrossRegisters(bfs);
+  }    
+}
+
+
+void AutoClusterMgr::addFanin(sta::Vertex* vertex, int fanin_id, int num_bit)
+{
+  if(vertex_fanins_.find(vertex) != vertex_fanins_.end()) {
+    if(vertex_fanins_[vertex].find(fanin_id) == vertex_fanins_[vertex].end()) {
+      vertex_fanins_[vertex][fanin_id] = 1;
+    }
+  } else {
+    vertex_fanins_[vertex][fanin_id] = 1;
+  }
+}
+
+void AutoClusterMgr::seedFaninBfs(sta::BfsFwdIterator& bfs)
+{
+  sta::dbNetwork* network = sta_->getDbNetwork();
+  sta::Graph* graph = sta_->ensureGraph();
+  
+  // Seed the BFS with macro output pins
+  for(auto macro : macros_) {
+    std::string macro_name = network_->pathName(macro);
+    dbInst* macro_inst = block_->findInst(macro_name.c_str());
+    for(dbITerm* iterm : macro_inst->getITerms()) {
+      sta::Pin* pin = network->dbToSta(iterm);
+      if(network->direction(pin)->isAnyOutput() && !sta_->isClock(pin)) {
+        sta::Vertex* vertex = graph->pinDrvrVertex(pin);
+        addFanin(vertex, inst_map_[macro], 1);
+        bfs.enqueueAdjacentVertices(vertex);
+      }
+    }
+  }
+  
+    
+  // Seed top level ports input ports
+  for(dbBTerm* bterm : block_->getBTerms()) {
+    sta::Pin* pin = network->dbToSta(bterm);
+    string bterm_name = bterm->getName();
+    if(network->direction(pin)->isAnyInput() && !sta_->isClock(pin)) {
+      sta::Vertex* vertex = graph->pinDrvrVertex(pin);
+      addFanin(vertex, bundled_io_map_[bterm_map_[bterm_name]], 1);
+      bfs.enqueueAdjacentVertices(vertex);
+    }
+  }
+}
+
+void AutoClusterMgr::findFanins(sta::BfsFwdIterator& bfs)
+{
+  sta::dbNetwork* network = sta_->getDbNetwork();
+  sta::Graph* graph = sta_->ensureGraph();
+  while(bfs.hasNext()) {
+    sta::Vertex* vertex = bfs.next();
+    sta::VertexInEdgeIterator fanin_iter(vertex, graph);
+    int i = 0;
+    string fanin_name = "";
+    while(fanin_iter.hasNext()) {
+      sta::Edge* edge = fanin_iter.next();
+      sta::Vertex* fanin = edge->from(graph);
+      if(fanin->name(network) == fanin_name) {
+          continue;
+      }
+      fanin_name = fanin->name(network);
+      // Union fanins sets of fanin vertices
+      if(vertex_fanins_.find(fanin) != vertex_fanins_.end()) {
+        std::unordered_map<int, int> macro_fanin = vertex_fanins_[fanin];
+        std::unordered_map<int, int>::iterator map_iter = macro_fanin.begin();
+        for(map_iter; map_iter != macro_fanin.end(); map_iter++) {
+          addFanin(vertex, map_iter->first, map_iter->second);
+        }
+      }
+    }
+    bfs.enqueueAdjacentVertices(vertex);
+  }
+}
+
+sta::Pin* AutoClusterMgr::findSeqOutPin(sta::Instance* inst, sta::LibertyPort* out_port)
+{
+  sta::dbNetwork* network = sta_->getDbNetwork();
+  if(out_port->direction()->isInternal()) {
+    sta::InstancePinIterator* pin_iter = network->pinIterator(inst);
+    while(pin_iter->hasNext()) {
+      sta::Pin* pin = pin_iter->next();
+      sta::LibertyPort* lib_port = network->libertyPort(pin);
+      if(lib_port->direction()->isAnyOutput()) {
+        sta::FuncExpr* func = lib_port->function();
+        if(func->hasPort(out_port)) {
+          sta::Pin* out_pin = network->findPin(inst, lib_port);
+          if(out_pin) {
+            delete pin_iter;
+            return out_pin;
+          }
+        }
+      }
+    }
+    delete pin_iter;
+    return nullptr;
+  } else {
+    return network->findPin(inst, out_port);
+  }
+}
+
+void AutoClusterMgr::copyFaninsAcrossRegisters(sta::BfsFwdIterator& bfs)
+{
+  std::unordered_map<sta::Vertex*, std::unordered_map<int, int> > vertex_fanins;
+  sta::dbNetwork* network = sta_->getDbNetwork();
+  sta::Graph* graph = sta_->ensureGraph();
+  sta::Instance* top_inst = network->topInstance();
+  sta::LeafInstanceIterator* leaf_iter = network->leafInstanceIterator(top_inst);
+  while(leaf_iter->hasNext()) {
+    sta::Instance* inst = leaf_iter->next();
+    sta::LibertyCell* lib_cell = network->libertyCell(inst);
+    if(lib_cell->hasSequentials() && !lib_cell->isMacro()) {
+      sta::LibertyCellSequentialIterator seq_iter(lib_cell);
+      while(seq_iter.hasNext()) {
+        sta::Sequential* seq = seq_iter.next();
+        sta::FuncExpr* data_expr = seq->data();
+        sta::FuncExprPortIterator data_port_iter(data_expr);
+        while (data_port_iter.hasNext()) {
+          sta::LibertyPort* data_port = data_port_iter.next();
+          sta::Pin* data_pin = network->findPin(inst, data_port);
+          sta::LibertyPort* out_port = seq->output();
+          sta::Pin* out_pin = findSeqOutPin(inst, out_port);
+          if (data_pin && out_pin) {
+            sta::Vertex* data_vertex = graph->pinLoadVertex(data_pin);
+            sta::Vertex* out_vertex = graph->pinDrvrVertex(out_pin);
+            // Copy fanins from D to Q on register.
+            if(vertex_fanins_.find(data_vertex) != vertex_fanins_.end()) {
+              vertex_fanins[out_vertex] = vertex_fanins_[data_vertex];
+              bfs.enqueueAdjacentVertices(out_vertex);
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  vertex_fanins_ = vertex_fanins;
+  delete leaf_iter;
+}
+
+void AutoClusterMgr::addWeight(int src_id, int target_id)
+{
+   if(virtual_timing_map_.find(src_id) != virtual_timing_map_.end()) {
+     if(virtual_timing_map_[src_id].find(target_id) != virtual_timing_map_[src_id].end()) {
+       virtual_timing_map_[src_id][target_id] += 1;
+     } else {
+       virtual_timing_map_[src_id][target_id] = 1;
+     }
+   } else {
+     virtual_timing_map_[src_id][target_id] = 1;
+   }
+}
+
+
+
+void AutoClusterMgr::addTimingWeight(float weight)
+{
+  sta::dbNetwork* network = sta_->getDbNetwork();
+  sta::Graph* graph = sta_->ensureGraph();
+  weight = weight * timing_weight_;
+
+  virtual_timing_map_.clear();
+
+  // Find adjacencies from macro input pin fanins
+  for(auto macro : macros_) {
+    std::string macro_name = network_->pathName(macro);
+    dbInst* macro_inst = block_->findInst(macro_name.c_str());
+    int sink_id = inst_map_[macro];
+    for(dbITerm* iterm : macro_inst->getITerms()) {
+      sta::Pin* pin = network->dbToSta(iterm);
+      if(network->direction(pin)->isAnyInput()) {
+        sta::Vertex* vertex = graph->pinLoadVertex(pin);
+        std::unordered_map<int, int> pin_fanins = vertex_fanins_[vertex];
+        std::unordered_map<int, int>::iterator map_it = pin_fanins.begin();
+        for(map_it; map_it != pin_fanins.end(); map_it++) {
+          int src_id = map_it->first;
+          if(src_id != sink_id) {
+            //cluster_map_[src_id]->addOutputConnection(sink_id, map_it->second * weight);
+            addWeight(src_id, sink_id);
+          }
+        }
+      }
+    }
+  }
+
+  // Find adjacencies from output pin fanins
+  for(dbBTerm* bterm : block_->getBTerms()) {
+    string bterm_name = bterm->getName();
+    int sink_id = bundled_io_map_[bterm_map_[bterm_name]];
+    sta::Pin* pin = network->dbToSta(bterm);
+    if(network->direction(pin)->isAnyOutput() && !sta_->isClock(pin)) {
+      sta::Vertex* vertex = graph->pinDrvrVertex(pin);
+      std::unordered_map<int, int> pin_fanins = vertex_fanins_[vertex];
+      std::unordered_map<int, int>::iterator map_it = pin_fanins.begin();
+      for(map_it; map_it != pin_fanins.end(); map_it++) {
+        int src_id = map_it->first;
+        if(src_id != sink_id) {
+          //cluster_map_[src_id]->addOutputConnection(sink_id, map_it->second * weight);
+          addWeight(src_id, sink_id);
+        }
+      }
+    }
+  }
+
+  unordered_map<int, unordered_map<int, int> >::iterator map_iter = virtual_timing_map_.begin();
+  for(map_iter; map_iter != virtual_timing_map_.end(); map_iter++) {
+    int src_id = map_iter->first;
+    unordered_map<int, int> sinks = map_iter->second;
+    unordered_map<int, int>::iterator map_it = sinks.begin();
+    for(map_it; map_it != sinks.end(); map_it++) {
+        cluster_map_[src_id]->addOutputConnection(map_it->first, weight);
+        logger_->info(PAR, 492, "src:  {}\t   target:  {}\t   #bits:  {}",
+                    cluster_map_[src_id]->getName(),
+                    cluster_map_[map_it->first]->getName(),
+                    map_it->second);
+    }
+  }
+}
+
+
 //
 //  Auto clustering by traversing the design hierarchy
 //
@@ -1372,6 +1636,8 @@ void AutoClusterMgr::partitionDesign(unsigned int max_num_macro,
                                      unsigned int net_threshold,
                                      unsigned int virtual_weight,
                                      unsigned int ignore_net_threshold,
+                                     unsigned int num_hops,
+                                     unsigned int timing_weight,
                                      const char* report_directory,
                                      const char* file_name)
 {
@@ -1385,6 +1651,8 @@ void AutoClusterMgr::partitionDesign(unsigned int max_num_macro,
   min_num_inst_ = min_num_inst;
   net_threshold_ = net_threshold;
   virtual_weight_ = virtual_weight;
+  num_hops_ = num_hops;
+  timing_weight_ = timing_weight;
 
   createBundledIO();
   int cluster_id = 0;
@@ -1557,6 +1825,10 @@ void AutoClusterMgr::partitionDesign(unsigned int max_num_macro,
 
     weight_it++;
   }
+
+  
+  // Timing-driven flow
+  findAdjacencies();
 
   Rect die_box;
   block_->getCoreArea(die_box);
