@@ -755,10 +755,247 @@ void SimulatedAnnealingCore::AlignMacro()
     }
   }
 
-  // Align macros according to X
-  //sort(blocks_.begin(), blocks_.end(), CompareBlockX);
   vector<int> macro_id_list;
   queue<int> macro_queue; // seeds for alignment
+  
+  
+  
+  // Align macros according to X
+  // left alignment
+  for (int i = 0; i < blocks_.size(); i++) {
+    int weight = blocks_[i].GetNumMacro();
+    if (weight > 0) {
+      macro_id_list.push_back(i);
+      if(blocks_[i].GetX() == 0.0) {
+        macro_queue.push(i);
+        blocks_[i].SetFlag(true);
+      } else if(blocks_[i].GetX() + blocks_[i].GetWidth() >= outline_width_) {
+        blocks_[i].SetFlag(true);  
+      } else {
+        ; // do nothing   
+      }
+    }
+  }
+ 
+  while(!macro_queue.empty()) {
+    int src = macro_queue.front();
+    float lx = blocks_[src].GetX();
+    float ux = blocks_[src].GetWidth() + lx;
+    float ly = blocks_[src].GetY();
+    float uy = blocks_[src].GetHeight() + ly;
+    macro_queue.pop();
+    for(auto macro_id : macro_id_list) {
+      if (blocks_[macro_id].GetFlag() == false) {
+        float lx_b = blocks_[macro_id].GetX();
+        float ly_b = blocks_[macro_id].GetY();
+        float ux_b = lx_b + blocks_[macro_id].GetWidth();
+        float uy_b = ly_b + blocks_[macro_id].GetHeight();
+        bool y_flag = abs(ly - ly_b) <= threshold_V ||
+                      abs(uy - uy_b) <= threshold_V ||
+                      abs(ly - uy_b) <= threshold_V ||
+                      abs(uy - ly_b) <= threshold_V ;
+        if(y_flag == false)
+          continue;
+         
+        bool x_flag = false;
+
+        if (lx_b >= lx && lx_b <= lx + threshold_H) {
+          blocks_[macro_id].SetX(lx);  
+          x_flag = true;
+        } else if(lx_b >= ux && lx_b <= ux + threshold_H) {
+          blocks_[macro_id].SetX(ux);
+          x_flag = true;
+        } else {
+          ; // do nothing
+        }
+
+        if(x_flag == true) {
+          if(CalculateOverlap() == true) {
+            blocks_[macro_id].SetX(lx_b);
+          } else {
+            macro_queue.push(macro_id);
+            blocks_[macro_id].SetFlag(true);
+          }
+        }
+      }
+    }
+  }
+  
+
+  // right alignment
+  for(auto macro_id : macro_id_list) {
+    blocks_[macro_id].SetFlag(false);
+    if(blocks_[macro_id].GetX() + blocks_[macro_id].GetWidth() >= outline_width_) {
+      blocks_[macro_id].SetFlag(true);  
+      macro_queue.push(macro_id);
+    } else if(blocks_[macro_id].GetX() == 0.0) {
+      blocks_[macro_id].SetFlag(true);  
+    } else {
+      ; // do nothing  
+    }
+  }
+
+  while(!macro_queue.empty()) {
+    int src = macro_queue.front();
+    float lx = blocks_[src].GetX();
+    float ux = blocks_[src].GetWidth() + lx;
+    float ly = blocks_[src].GetY();
+    float uy = blocks_[src].GetHeight() + ly;
+    macro_queue.pop();
+    for(auto macro_id : macro_id_list) {
+      if (blocks_[macro_id].GetFlag() == false) {
+        float lx_b = blocks_[macro_id].GetX();
+        float ly_b = blocks_[macro_id].GetY();
+        float ux_b = lx_b + blocks_[macro_id].GetWidth();
+        float uy_b = ly_b + blocks_[macro_id].GetHeight();
+        bool y_flag = abs(ly - ly_b) <= threshold_V ||
+                      abs(uy - uy_b) <= threshold_V ||
+                      abs(ly - uy_b) <= threshold_V ||
+                      abs(uy - ly_b) <= threshold_V ;
+        if(y_flag == false)
+          continue;
+         
+        bool x_flag = false;
+    
+        if(ux_b <= ux && ux_b >= ux - threshold_H) {
+          blocks_[macro_id].SetX(ux - (ux_b - lx_b));  
+          x_flag = true;
+        } else if(ux_b <= lx && ux_b >= lx - threshold_H) {
+          blocks_[macro_id].SetX(lx - (ux_b - lx_b));
+          x_flag = true;
+        } else {
+          ; // do nothing
+        }
+
+        if(x_flag == true) {
+          if(CalculateOverlap() == true) {
+            blocks_[macro_id].SetX(lx_b);
+          } else {
+            macro_queue.push(macro_id);
+            blocks_[macro_id].SetFlag(true);
+          }
+        }
+      }
+    }
+  }
+ 
+  // bottom alignment
+  for(auto macro_id : macro_id_list) {
+    blocks_[macro_id].SetFlag(false);
+    if(blocks_[macro_id].GetY() == 0.0) {
+      blocks_[macro_id].SetFlag(true);  
+      macro_queue.push(macro_id);
+    } else if(blocks_[macro_id].GetY() + blocks_[macro_id].GetHeight() >= outline_height_) {
+      blocks_[macro_id].SetFlag(true);  
+    } else {
+      ; // do nothing  
+    }
+  }
+
+  while(!macro_queue.empty()) {
+    int src = macro_queue.front();
+    float lx = blocks_[src].GetX();
+    float ux = blocks_[src].GetWidth() + lx;
+    float ly = blocks_[src].GetY();
+    float uy = blocks_[src].GetHeight() + ly;
+    macro_queue.pop();
+    for(auto macro_id : macro_id_list) {
+      if (blocks_[macro_id].GetFlag() == false) {
+        float lx_b = blocks_[macro_id].GetX();
+        float ly_b = blocks_[macro_id].GetY();
+        float ux_b = lx_b + blocks_[macro_id].GetWidth();
+        float uy_b = ly_b + blocks_[macro_id].GetHeight();
+        bool x_flag = abs(lx - lx_b) <= threshold_H ||
+                      abs(ux - ux_b) <= threshold_H ||
+                      abs(lx - ux_b) <= threshold_H ||
+                      abs(ux - lx_b) <= threshold_H ;
+        if(x_flag == false)
+          continue;
+   
+        bool y_flag = false;
+        
+        if(ly_b >= ly && ly_b <= ly + threshold_V) {
+          blocks_[macro_id].SetY(ly);
+          y_flag = true;
+        } else if(ly_b >= uy && ly_b <= uy + threshold_V) {
+          blocks_[macro_id].SetY(uy);
+          y_flag = true;
+        } else {
+          ; // do nothing  
+        }
+        
+        if(y_flag == true) {
+          if(CalculateOverlap() == true) {
+            blocks_[macro_id].SetY(ly_b);
+          } else {
+            macro_queue.push(macro_id);
+            blocks_[macro_id].SetFlag(true);
+          }
+        }
+      }
+    }
+  }
+ 
+  // top alignment
+  for(auto macro_id : macro_id_list) {
+    blocks_[macro_id].SetFlag(false);
+    if(blocks_[macro_id].GetY() + blocks_[macro_id].GetHeight() >= outline_height_) {
+      blocks_[macro_id].SetFlag(true);  
+      macro_queue.push(macro_id);
+    } else if(blocks_[macro_id].GetY() == 0.0) {
+      blocks_[macro_id].SetFlag(true);  
+    } else {
+      ; // do nothing  
+    }
+  }
+
+  while(!macro_queue.empty()) {
+    int src = macro_queue.front();
+    float lx = blocks_[src].GetX();
+    float ux = blocks_[src].GetWidth() + lx;
+    float ly = blocks_[src].GetY();
+    float uy = blocks_[src].GetHeight() + ly;
+    macro_queue.pop();
+    for(auto macro_id : macro_id_list) {
+      if (blocks_[macro_id].GetFlag() == false) {
+        float lx_b = blocks_[macro_id].GetX();
+        float ly_b = blocks_[macro_id].GetY();
+        float ux_b = lx_b + blocks_[macro_id].GetWidth();
+        float uy_b = ly_b + blocks_[macro_id].GetHeight();
+        bool x_flag = abs(lx - lx_b) <= threshold_H ||
+                      abs(ux - ux_b) <= threshold_H ||
+                      abs(lx - ux_b) <= threshold_H ||
+                      abs(ux - lx_b) <= threshold_H ;
+        if(x_flag == false)
+          continue;
+   
+        bool y_flag = false;
+        
+        if(uy_b <= uy && uy_b >= uy - threshold_V) {
+          blocks_[macro_id].SetY(uy - (uy_b - ly_b));
+          y_flag = true;
+        } else if(uy_b <= ly && uy_b >= ly - threshold_V) {
+          blocks_[macro_id].SetY(ly - (uy_b - ly_b));
+          y_flag = true;
+        } else {
+          ; // do nothing  
+        }
+        
+        if(y_flag == true) {
+          if(CalculateOverlap() == true) {
+            blocks_[macro_id].SetY(ly_b);
+          } else {
+            macro_queue.push(macro_id);
+            blocks_[macro_id].SetFlag(true);
+          }
+        }
+      }
+    }
+  }
+ 
+
+
+  /*
   for (int i = 0; i < blocks_.size(); i++) {
     int weight = blocks_[i].GetNumMacro();
     if (weight > 0) {
@@ -819,6 +1056,8 @@ void SimulatedAnnealingCore::AlignMacro()
     }
 
   }
+  
+
 
   for(auto macro_id : macro_id_list)
       blocks_[macro_id].SetFlag(false);
@@ -882,6 +1121,7 @@ void SimulatedAnnealingCore::AlignMacro()
       }
     }
   }
+  */
 }
 
 void SimulatedAnnealingCore::CalculateBoundaryPenalty()
