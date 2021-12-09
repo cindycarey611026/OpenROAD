@@ -27,19 +27,19 @@
  */
 
 #pragma once
-#include <boost/archive/text_iarchive.hpp>
-#include <boost/archive/text_oarchive.hpp>
-#include <boost/serialization/access.hpp>
-#include <boost/serialization/unique_ptr.hpp>
 #include <memory>
 #include <string>
+namespace boost::serialization {
+class access;
+}
 namespace dst {
 class Distributed;
-class WorkerConHandler;
-class BalancerConHandler;
+class WorkerConnection;
+class BalancerConnection;
 
-struct JobDescription
+class JobDescription
 {
+ public:
   JobDescription() {}
   virtual ~JobDescription() {}
 
@@ -51,37 +51,32 @@ struct JobDescription
   friend class boost::serialization::access;
 };
 
-struct JobMessage
+class JobMessage
 {
  public:
   enum JobType
   {
     ROUTING,
     NONE
-  } type;
-  std::unique_ptr<JobDescription> desc;
-  JobMessage(JobType in) : type(in) {}
-  ~JobMessage() {}
+  };
+  JobMessage(JobType in) : type_(in) {}
+  void setJobDescription(std::unique_ptr<JobDescription> in)
+  {
+    desc_ = std::move(in);
+  }
+  JobDescription* getJobDescription() { return desc_.get(); }
+  JobType getType() const { return type_; }
 
  private:
+  JobType type_;
+  std::unique_ptr<JobDescription> desc_;
   JobMessage() : JobMessage(NONE) {}
 
   static constexpr const char* EOP = "\r\n\r\n";  // ENDOFPACKET SEQUENCE
+
   template <class Archive>
-  static inline bool is_loading(const Archive& ar)
-  {
-    return std::is_same<typename Archive::is_loading, boost::mpl::true_>::value;
-  }
-  template <class Archive>
-  void serialize(Archive& ar, const unsigned int version)
-  {
-    (ar) & type;
-    (ar) & desc;
-    if (!is_loading(ar)) {
-      std::string eop = EOP;
-      (ar) & eop;
-    }
-  }
+  void serialize(Archive& ar, const unsigned int version);
+
   friend class boost::serialization::access;
 
   enum SerializeType
@@ -91,31 +86,10 @@ struct JobMessage
   };
   static bool serializeMsg(SerializeType type,
                            JobMessage& msg,
-                           std::string& str)
-  {
-    if (type == WRITE) {
-      try {
-        std::ostringstream oarchive_stream;
-        boost::archive::text_oarchive archive(oarchive_stream);
-        archive << msg;
-        str = oarchive_stream.str();
-      } catch (const boost::archive::archive_exception& e) {
-        return false;
-      }
-    } else {
-      try {
-        std::istringstream iarchive_stream(str);
-        boost::archive::text_iarchive archive(iarchive_stream);
-        archive >> msg;
-      } catch (const boost::archive::archive_exception& e) {
-        return false;
-      }
-    }
-    return true;
-  }
+                           std::string& str);
   friend class dst::Distributed;
-  friend class dst::WorkerConHandler;
-  friend class dst::BalancerConHandler;
+  friend class dst::WorkerConnection;
+  friend class dst::BalancerConnection;
 };
 
 }  // namespace dst
