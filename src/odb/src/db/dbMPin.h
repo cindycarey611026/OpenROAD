@@ -44,6 +44,9 @@ class _dbDatabase;
 class dbIStream;
 class dbOStream;
 class dbDiff;
+template <class T>
+class dbTable;
+class _dbAccessPoint;
 
 class _dbMPin : public _dbObject
 {
@@ -52,6 +55,7 @@ class _dbMPin : public _dbObject
   dbId<_dbMTerm> _mterm;
   dbId<_dbBox> _geoms;
   dbId<_dbMPin> _next_mpin;
+  dbTable<_dbAccessPoint>* ap_tbl_;
 
   _dbMPin(_dbDatabase*, const _dbMPin& p);
   _dbMPin(_dbDatabase*);
@@ -61,6 +65,7 @@ class _dbMPin : public _dbObject
   bool operator!=(const _dbMPin& rhs) const { return !operator==(rhs); }
   void differences(dbDiff& diff, const char* field, const _dbMPin& rhs) const;
   void out(dbDiff& diff, char side, const char* field) const;
+  dbObjectTable* getObjectTable(dbObjectType type);
 };
 
 dbOStream& operator<<(dbOStream& stream, const _dbMPin& mpin);
