@@ -54,7 +54,7 @@ class WorkerConnection : public boost::enable_shared_from_this<WorkerConnection>
   Worker* getWorker() const { return worker_; }
 
  private:
-  tcp::socket sock;
+  tcp::socket sock_;
   Distributed* dist_;
   asio::streambuf in_packet_;
   utl::Logger* logger_;
