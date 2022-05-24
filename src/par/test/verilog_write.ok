@@ -4,11 +4,9 @@
 [INFO ODB-0225]     Created 134 library cells
 [INFO ODB-0226] Finished LEF file:  Nangate45/Nangate45.lef
 Running MLPart.
-[INFO PAR-0059] [MLPart] Partitioned graph for seed 50 in 6 ms.
+[INFO PAR-0059] [MLPart] Partitioned graph for seed 50.
 [INFO PAR-0060] [MLPart] Run completed. Partition ID = 0. Total runs = 1.
 Writing partition id's to DB.
 Writing done.
 Writing partition to verilog.
-Differences found at line 164.
-module gcd_partition0 (clk,
-module gcd_partition1 (clk,
+No differences found.
