@@ -62,6 +62,7 @@ class _dbGuide : public _dbObject
   dbId<_dbNet> net_;
   Rect box_;
   dbId<_dbTechLayer> layer_;
+  dbId<_dbGuide> guide_next_;
 
   // User Code Begin Fields
   // User Code End Fields
