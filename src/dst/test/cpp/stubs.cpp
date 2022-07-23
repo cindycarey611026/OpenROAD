@@ -1,6 +1,6 @@
-/* Author: Matt Liberty */
+/* Author: Mahfouz-z */
 /*
- * Copyright (c) 2021, The Regents of the University of California
+ * Copyright (c) 2022, The Regents of the University of California
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -28,10 +28,9 @@
 
 #include "ord/OpenRoad.hh"
 
-// Stubs out functions from OpenRoad that aren't needed by trTest but
-// are referenced from TritonRoute.a or its dependencies.
-char** cmd_argv;
-int cmd_argc;
+// Stubs out functions from OpenRoad that aren't needed by Testing but
+// are referenced from dst modules or its dependencies.
+
 namespace ord {
 
 OpenRoad::OpenRoad()
@@ -44,8 +43,3 @@ OpenRoad* OpenRoad::openRoad()
 }
 
 }  // namespace ord
-
-int ord::tclAppInit(Tcl_Interp* interp)
-{
-  return -1;
-}
