@@ -95,11 +95,15 @@ void Graph::CalShortPaths(
      // current parent vertex
      int parent)
 {
+  if (paths.size() >= max_num_path_)
+    return;
+
   // Base case
   if (parent == -1) {
     paths.push_back(path);
     return;
   }
+
   // Recursive case
   for (const auto& ancestor : parent_vertices[parent]) {
     path.push_back(parent);
@@ -153,17 +157,21 @@ void Graph::CalEdgePaths(
 }
 
 // Calculate shortest pathes in terms of boundary edges
-void Graph::CalNetEdgePaths(BundledNet& net)
+void Graph::CalNetEdgePaths(int src, int target, BundledNet& net)
 {
+  std::cout << "Enter CalNetEdgePaths" << std::endl;
   // check if the parent vertices have been calculated
-  if (parents_.find(net.terminals.first) == parents_.end())
-    CalShortPathParentVertices(net.terminals.first); // calculate parent vertices
+  if (parents_.find(src) == parents_.end())
+    CalShortPathParentVertices(src); // calculate parent vertices
+  std::cout << "Finish CalShortPathParentVertices" << std::endl;
   // initialize an empty path
   std::vector<int> path;
   std::vector<std::vector<int> > paths;  // paths in vertex id
-  CalShortPaths(paths, path, parents_[net.terminals.first], 
-                net.terminals.second); // pathes in vertex id
+  CalShortPaths(paths, path, parents_[src], 
+                target); // pathes in vertex id
+  std::cout << "Finish CalShortPaths" << std::endl;
   CalEdgePaths(paths, net.edge_paths, net.HPWL); // pathes in edges
+  std::cout << "Finish CalEdgePaths" << std::endl;
 }
 
 
@@ -181,19 +189,19 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
   std::set<float> x_hanan_point;
   std::set<float> y_hanan_point;
   for (const auto& soft_macro : soft_macros) {
-    x_bound_point.insert(std::floor(soft_macro.GetX()));
-    y_bound_point.insert(std::floor(soft_macro.GetY()));
-    x_hanan_point.insert(std::floor(soft_macro.GetX() + soft_macro.GetWidth() / 2.0));
-    y_hanan_point.insert(std::floor(soft_macro.GetY() + soft_macro.GetHeight() / 2.0));
-    x_bound_point.insert(std::floor(soft_macro.GetX() + soft_macro.GetWidth()));
-    y_bound_point.insert(std::floor(soft_macro.GetY() + soft_macro.GetHeight()));
+    x_bound_point.insert( (soft_macro.GetX()));
+    y_bound_point.insert( (soft_macro.GetY()));
+    x_hanan_point.insert( (soft_macro.GetX() + soft_macro.GetWidth() / 2.0));
+    y_hanan_point.insert( (soft_macro.GetY() + soft_macro.GetHeight() / 2.0));
+    x_bound_point.insert( (soft_macro.GetX() + soft_macro.GetWidth()));
+    y_bound_point.insert( (soft_macro.GetY() + soft_macro.GetHeight()));
   }
   auto it = x_bound_point.begin();
   while (it != x_bound_point.end()) {
     float midpoint = *it;
     it++;
     if (it != x_bound_point.end()) {
-      midpoint = std::floor((midpoint + *it) / 2.0);
+      midpoint =  ((midpoint + *it) / 2.0);
       x_hanan_point.insert(midpoint);
     }
   }
@@ -202,7 +210,7 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
     float midpoint = *it;
     it++;
     if (it != y_bound_point.end()) {
-      midpoint = std::floor((midpoint + *it) / 2.0);
+      midpoint =  ((midpoint + *it) / 2.0);
       y_hanan_point.insert(midpoint);
     }
   }
@@ -221,14 +229,28 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
     vertex.weight = 0.0; // weight is the macro util
     vertex.macro_id = -1; // macro_id 
   }
+  
+  std::cout <<"\n\n\n";
+  std::cout << "Finish Creating vertex list" << std::endl;
+   
+  std::cout << "x_grid:  " << "  ";
+  for (auto& x : x_grid)
+    std::cout << x << "   ";
+  std::cout << std::endl;
+  std::cout << "y_grid:  " << "  ";
+  for (auto& y : y_grid)
+    std::cout << y << "   ";
+  std::cout << std::endl;
+
   int macro_id = 0;
   for (const auto& soft_macro : soft_macros) {
-    const float lx = std::floor(soft_macro.GetX());
-    const float ly = std::floor(soft_macro.GetY());
-    const float ux = std::floor(lx + soft_macro.GetWidth());
-    const float uy = std::floor(ly + soft_macro.GetHeight());
-    const float cx = std::floor(lx + soft_macro.GetWidth() / 2.0);
-    const float cy = std::floor(ly + soft_macro.GetHeight() / 2.0);
+    std::cout << "vertices in macro : " << soft_macro.GetName() << std::endl;
+    const float lx =  (soft_macro.GetX());
+    const float ly =  (soft_macro.GetY());
+    const float ux =  (soft_macro.GetX() + soft_macro.GetWidth());
+    const float uy =  (soft_macro.GetY() + soft_macro.GetHeight());
+    const float cx =  (soft_macro.GetX() + soft_macro.GetWidth() / 2.0);
+    const float cy =  (soft_macro.GetY() + soft_macro.GetHeight() / 2.0);
     Rect rect(lx, ly, ux, uy);
     // calculate the macro utilization of the soft macro
     float macro_util = soft_macro.GetMacroUtil();  
@@ -238,6 +260,17 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
     int x_end   = -1;
     int y_end   = -1;
     GetVerticesInRect(x_grid, y_grid, rect, x_start, x_end, y_start, y_end);
+    std::cout << "x_start :  " << x_start << "  ";
+    std::cout << "x_end   :  " << x_end   << "  ";
+    std::cout << "y_start :  " << y_start << "  ";
+    std::cout << "y_end   :  " << y_end   << "  ";
+    std::cout << std::endl;
+    std::cout << "lx  :  " << cx << "  ux:  " << cy << std::endl;
+    std::cout << "ly  :  " << cx << "  uy:  " << cy << std::endl;
+    std::cout << "cx  :  " << cx << "  cy:  " << cy << std::endl;
+
+    bool test_flag = false;
+
     // set the weight for vertices within soft macros
     for (int y_idx = y_start; y_idx < y_end; y_idx++) {
       for (int x_idx = x_start; x_idx < x_end; x_idx++) {
@@ -245,8 +278,10 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
         vertex_list[vertex_id].weight = macro_util;
         vertex_list[vertex_id].macro_id = macro_id;
         // if the grid point is the center of a SoftMacro
-        if (x_grid[x_idx] == cx && y_grid[y_idx] == cy)
+        if (x_grid[x_idx] == cx && y_grid[y_idx] == cy) {
           soft_macro_vertex_id.push_back(vertex_id);
+          test_flag = true;
+        }
         // if the grid point is on the left or right boundry
         if (x_grid[x_idx] == lx || x_grid[x_idx] == ux)
           vertex_list[vertex_id].disable_v_edge = true;
@@ -255,9 +290,20 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
           vertex_list[vertex_id].disable_h_edge = true;
       }
     }
+    if (test_flag == false)
+      std::cout << "Error\n\n" << std::endl;
+      
     // increase macro id
     macro_id++;
+    if (soft_macro.GetArea() <= 0.0)
+      std::cout << "macro_id : " << macro_id << "  " 
+                << soft_macro_vertex_id.size() << std::endl;
   }
+
+  std::cout << "soft_macro_vertex_id.size() : " << soft_macro_vertex_id.size() << " ";
+  std::cout << "soft_macros.size() : " << soft_macros.size() << std::endl;
+  std::cout << "Finish macro_id assignment" << std::endl;
+
   // add all the edges between grids (undirected)
   // add all the horizontal edges
   for (int y_idx = 0; y_idx < y_grid.size(); y_idx++) {
@@ -284,10 +330,24 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
       } else {
         // this is an edge crossing boundaries
         edge.internal = false;
-        edge.length_w = vertex_list[src].weight * 
-                (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
-        edge.length_w += vertex_list[target].weight *
-                (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        if (src_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                      (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight * 
+                      (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        } else if (target_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                (soft_macros[src_macro_id].GetX() + soft_macros[src_macro_id].GetWidth()
+                 - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight *
+                (x_grid[x_idx + 1] - soft_macros[src_macro_id].GetX()
+                 - soft_macros[src_macro_id].GetWidth());
+        } else {
+          edge.length_w = vertex_list[src].weight * 
+                 (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight *
+                 (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        }
       }
       edge_list.push_back(edge);
     }
@@ -317,14 +377,126 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
       } else {
         // this is an edge crossing boundaries
         edge.internal = false;
-        edge.length_w = vertex_list[src].weight * 
-                (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
-        edge.length_w += vertex_list[target].weight *
-                (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        if (src_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                      (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight * 
+                      (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        } else if (target_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                (soft_macros[src_macro_id].GetY() + soft_macros[src_macro_id].GetHeight()
+                 - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight *
+                (y_grid[y_idx + 1] - soft_macros[src_macro_id].GetY()
+                 - soft_macros[src_macro_id].GetHeight());
+        } else {
+          edge.length_w = vertex_list[src].weight * 
+                 (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight *
+                 (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        }
       }
       edge_list.push_back(edge);
     }
   }
+
+  std::cout << "finish edge list" << std::endl;
+  // handle the vertices on left or right boundaries
+  for (int y_idx = 0; y_idx < y_grid.size(); y_idx++) {
+    for (int x_idx = 1; x_idx < x_grid.size() - 1; x_idx++) {
+      auto& vertex = vertex_list[y_idx * x_grid.size() + x_idx];
+      if (vertex.disable_v_edge == false && vertex.disable_h_edge == false) {
+        continue;
+      } else if (vertex.disable_v_edge == true && vertex.disable_h_edge == true) {
+        continue;
+      } else if (vertex.disable_v_edge == true) {
+        const int src = vertex.vertex_id - 1;
+        const int target = vertex.vertex_id + 1;
+        Edge edge(edge_list.size()); // create an edge with edge id
+        edge.terminals = std::pair<int, int>(src, target);
+        edge.direction = true; // true means horizontal edge
+        edge.length = x_grid[x_idx + 1] - x_grid[x_idx - 1];
+        // calculate edge type (internal or not)
+        // and weighted length
+        const int& src_macro_id = vertex_list[src].macro_id;
+        const int& target_macro_id = vertex_list[target].macro_id;
+        // this is an edge crossing boundaries
+        edge.internal = false;
+        if (src_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                      (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight * 
+                      (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        } else if (target_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                (soft_macros[src_macro_id].GetX() + soft_macros[src_macro_id].GetWidth()
+                 - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight *
+                (x_grid[x_idx + 1] - soft_macros[src_macro_id].GetX()
+                 - soft_macros[src_macro_id].GetWidth());
+        } else {
+          edge.length_w = vertex_list[src].weight * 
+                 (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight *
+                 (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        }
+        //edge.length_w = vertex_list[src].weight * 
+        //    (soft_macros[target_macro_id].GetX() - x_grid[x_idx - 1]);
+        //edge.length_w += vertex_list[target].weight *
+        //    (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        edge_list.push_back(edge);
+      }
+    }
+  }
+  // handle the vertices on top or bottom boundaries
+  for (int y_idx = 1; y_idx < y_grid.size() - 1; y_idx++) {
+    for (int x_idx = 0; x_idx < x_grid.size(); x_idx++) {
+      auto& vertex = vertex_list[y_idx * x_grid.size() + x_idx];
+      if (vertex.disable_v_edge == false && vertex.disable_h_edge == false) {
+        continue;
+      } else if (vertex.disable_v_edge == true && vertex.disable_h_edge == true) {
+        continue;
+      } else if (vertex.disable_h_edge == true) {
+        const int src = vertex.vertex_id - x_grid.size();
+        const int target = vertex.vertex_id + x_grid.size();
+        Edge edge(edge_list.size()); // create an edge with edge id
+        edge.terminals = std::pair<int, int>(src, target);
+        edge.direction = false; // false means vertical edge
+        edge.length = y_grid[y_idx + 1] - y_grid[y_idx - 1];
+        // calculate edge type (internal or not)
+        // and weighted length
+        const int& src_macro_id = vertex_list[src].macro_id;
+        const int& target_macro_id = vertex_list[target].macro_id;
+        // this is an edge crossing boundaries
+        edge.internal = false;
+        if (src_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                      (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight * 
+                      (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        } else if (target_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                (soft_macros[src_macro_id].GetY() + soft_macros[src_macro_id].GetHeight()
+                 - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight *
+                (y_grid[y_idx + 1] - soft_macros[src_macro_id].GetY()
+                 - soft_macros[src_macro_id].GetHeight());
+        } else {
+          edge.length_w = vertex_list[src].weight * 
+                 (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight *
+                 (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        }
+        //edge.length_w = vertex_list[src].weight * 
+        //        (soft_macros[target_macro_id].GetY() - y_grid[y_idx - 1]);
+        //edge.length_w += vertex_list[target].weight *
+        //        (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        edge_list.push_back(edge);
+      }
+    }
+  }
+  
+  /*
   // handle the vertex on the boundaries
   for (int y_idx = 1; y_idx < y_grid.size() - 1; y_idx++) {
     for (int x_idx = 1; x_idx < x_grid.size() - 1; x_idx++) {
@@ -346,10 +518,28 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
         const int& target_macro_id = vertex_list[target].macro_id;
         // this is an edge crossing boundaries
         edge.internal = false;
-        edge.length_w = vertex_list[src].weight * 
-            (soft_macros[target_macro_id].GetX() - x_grid[x_idx - 1]);
-        edge.length_w += vertex_list[target].weight *
-            (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        if (src_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                      (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight * 
+                      (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        } else if (target_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                (soft_macros[src_macro_id].GetX() + soft_macros[src_macro_id].GetWidth()
+                 - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight *
+                (x_grid[x_idx + 1] - soft_macros[src_macro_id].GetX()
+                 - soft_macros[src_macro_id].GetWidth());
+        } else {
+          edge.length_w = vertex_list[src].weight * 
+                 (soft_macros[target_macro_id].GetX() - x_grid[x_idx]);
+          edge.length_w += vertex_list[target].weight *
+                 (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
+        }
+        //edge.length_w = vertex_list[src].weight * 
+        //    (soft_macros[target_macro_id].GetX() - x_grid[x_idx - 1]);
+        //edge.length_w += vertex_list[target].weight *
+        //    (x_grid[x_idx + 1] - soft_macros[target_macro_id].GetX());
         edge_list.push_back(edge);
       } else {
         const int src = vertex.vertex_id - x_grid.size();
@@ -364,20 +554,44 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
         const int& target_macro_id = vertex_list[target].macro_id;
         // this is an edge crossing boundaries
         edge.internal = false;
-        edge.length_w = vertex_list[src].weight * 
-                (soft_macros[target_macro_id].GetY() - y_grid[y_idx - 1]);
-        edge.length_w += vertex_list[target].weight *
-                (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        if (src_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                      (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight * 
+                      (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        } else if (target_macro_id == -1) {
+          edge.length_w = vertex_list[src].weight * 
+                (soft_macros[src_macro_id].GetY() + soft_macros[src_macro_id].GetHeight()
+                 - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight *
+                (y_grid[y_idx + 1] - soft_macros[src_macro_id].GetY()
+                 - soft_macros[src_macro_id].GetHeight());
+        } else {
+          edge.length_w = vertex_list[src].weight * 
+                 (soft_macros[target_macro_id].GetY() - y_grid[y_idx]);
+          edge.length_w += vertex_list[target].weight *
+                 (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
+        }
+        //edge.length_w = vertex_list[src].weight * 
+        //        (soft_macros[target_macro_id].GetY() - y_grid[y_idx - 1]);
+        //edge.length_w += vertex_list[target].weight *
+        //        (y_grid[y_idx + 1] - soft_macros[target_macro_id].GetY());
         edge_list.push_back(edge);
       }
     }
   }
+  */
+
+
+  std::cout << "finish boundary edges" << std::endl;
+
   // handle all the IO cluster
   for (int i = 0; i < soft_macros.size(); i++) {
     if (soft_macros[i].GetArea() > 0.0)
       continue;
     auto& vertex = vertex_list[soft_macro_vertex_id[i]];
     vertex.macro_id = i; // update the macro id
+    std::cout << "macro_id : " << vertex.macro_id << std::endl;
     std::set<int> neighbors;
     // add horizontal edges
     if (vertex.pos.first == *(x_grid.begin())) {
@@ -391,7 +605,10 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
       neighbors.insert(vertex.vertex_id + x_grid.size() - 1);
       neighbors.insert(vertex.vertex_id - 1);
     }
+    std::cout << "step1" << std::endl;
     for (auto& neighbor : neighbors) {
+      if (neighbor >= vertex_list.size())
+        continue;
       auto& n_vertex = vertex_list[neighbor];
       if (n_vertex.disable_v_edge == true ||
           n_vertex.disable_h_edge == true)
@@ -404,7 +621,9 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
       edge.length_w = n_vertex.weight * edge.length;
       edge_list.push_back(edge);
     }
+    std::cout << "step2" << std::endl;
     // add vertical edges
+    neighbors.clear();
     if (vertex.pos.second == *(y_grid.begin())) {
       // bottom boundary 
       neighbors.insert(vertex.vertex_id + x_grid.size() - 1);
@@ -416,7 +635,10 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
       neighbors.insert(vertex.vertex_id - x_grid.size() + 1);
       neighbors.insert(vertex.vertex_id - x_grid.size() - 1);
     }
+    std::cout << "step3" << std::endl;
     for (auto& neighbor : neighbors) {
+      if (neighbor >= vertex_list.size())
+        continue;
       auto& n_vertex = vertex_list[neighbor];
       if (n_vertex.disable_v_edge == true ||
           n_vertex.disable_h_edge == true)
@@ -429,27 +651,35 @@ void CreateGraph(std::vector<SoftMacro>& soft_macros, // placed soft macros
       edge.length_w = n_vertex.weight * edge.length;
       edge_list.push_back(edge);
     }
+    std::cout << "step4" << std::endl;
   }
+
+  std::cout << "finish io cluster related edges" << std::endl;
+
+
   // update edge weight and pin access
   for (auto& edge : edge_list)  {
     edge.weight = std::max(vertex_list[edge.terminals.first].weight, 
                            vertex_list[edge.terminals.second].weight);
     // for the edge crossing soft macros
     if (edge.internal == false) {
-      const Vertex& src = vertex_list[edge.terminals.first];
       if (edge.direction == true) { // horizontal
-        if (soft_macros[src.macro_id].GetX() < src.pos.first) // right access
-          edge.pin_access = R;
-        else
-          edge.pin_access = L;
+        edge.pin_access = R;
       } else {
-        if (soft_macros[src.macro_id].GetY() < src.pos.second) // top access
-          edge.pin_access = T;
-        else
-          edge.pin_access = B;
+        edge.pin_access = T;
       }
     } // update crossing edge
   } // update edge weight
+  
+  std::cout << "\n\n****************************************";
+  std::cout << "macro_id,  macro,  vertex_id, macro_id" << std::endl;
+  for (int i = 0; i < soft_macros.size(); i++)
+    std::cout << "i:  " << i << "   "
+              << soft_macros[i].GetName() << "    "
+              << soft_macro_vertex_id[i]  << "    "
+              << vertex_list[soft_macro_vertex_id[i]].macro_id << std::endl;
+  std::cout << std::endl;
+  std::cout << "exiting create graph" << std::endl;
 }
 
 // Calculate the paths for global buses with ILP
@@ -470,6 +700,13 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
   for (auto& edge : edge_list) {
     float weight = edge.length * (1 - congestion_weight) 
                    + edge.length_w * congestion_weight; // cal edge weight
+    std::cout << "weight :  " << weight << std::endl;
+    if (weight <= 0.0) {
+      std::cout << "warning ! "
+                << "edge_length : " << edge.length << "  "
+                << "edge.length_w : " << edge.length_w << "  "
+                <<  std::endl;
+    }
     graph.AddEdge(edge.terminals.first, edge.terminals.second, weight, &edge);
   }
   // Find all the shortest paths based on graph
@@ -480,7 +717,14 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
   int net_id = 0;
   for (auto& net : nets) {
     // calculate candidate paths
-    graph.CalNetEdgePaths(net);
+    std::cout << "calculate the path for net " << net.terminals.first << "  "
+              << "  -  " << net.terminals.second << std::endl;
+    std::cout << "cluster :  " << soft_macros[net.terminals.first].GetName() << "   "
+              << soft_macros[net.terminals.second].GetName() << std::endl;
+    std::cout << soft_macro_vertex_id[net.terminals.first] << "   "
+              << soft_macro_vertex_id[net.terminals.second] << std::endl;
+    graph.CalNetEdgePaths(soft_macro_vertex_id[net.terminals.first], 
+           soft_macro_vertex_id[net.terminals.second], net);
     // update path id
     int path_id = 0;
     for (const auto& edge_path : net.edge_paths) {
@@ -488,8 +732,27 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
       path_net_path_map[num_paths] = path_id++;
       path_net_map[num_paths++] = net_id;
     }
+    std::cout << "number candidate paths is " << net.edge_paths.size() << std::endl;
     net_id++;
   }
+
+  std::cout << "\n\n\n" << std::endl;
+  std::cout << "All the candidate paths" << std::endl;
+  std::cout << "Total number of candidate paths : " << num_paths << std::endl;
+  for (auto& net : nets) {
+   std::cout << "*****************************************" << std::endl;
+   std::cout << "src :  " << net.terminals.first << "   "
+             << "target :  " << net.terminals.second << std::endl;
+   for (auto& edge_path : net.edge_paths) {
+    std::cout <<  "path :  ";
+    for (auto& edge_id : edge_path)
+      std::cout << edge_id << "   ";
+    std::cout << std::endl;
+   }
+   std::cout << std::endl;
+   std::cout << "\n\n";
+  }
+
   // Cal ILP Solver to solve the ILP problem
   IloEnv myenv;   // environment object
   IloModel mymodel(myenv);  // model object
@@ -502,6 +765,7 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
   int num_constraints = 0;  // equal to number of nets
   for (auto& net : nets) {
     IloExpr expr(myenv); // empty expression
+    std::cout << "old num_constraints : " << num_constraints << std::endl;
     for (auto& edge_path : net.edge_paths) {
       for (auto& edge_id : edge_path) {
         mymodel.add(x[x_id] <= y[edge_id]);
@@ -509,6 +773,7 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
       }
       expr += x[x_id++];
     }
+    std::cout << "new num_constraints : " << num_constraints << std::endl;
     mymodel.add(expr == 1);
     expr.end(); // clear memory
     num_constraints++;
@@ -529,28 +794,43 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
   // not it is feasible in an IloBool variable called "feasible
   if (feasible != IloTrue) 
     return false; // Something wrong, no feasible solution
+  std::cout << "\n\n Total number of paths : " << num_paths << std::endl;
   // Generate the solution and check which edge get selected
   for (int i = 0; i < num_paths; i++) {
     if (mycplex.getValue(x[i]) == 0)
       continue; 
+    std::cout << "working on path " << i << std::endl;
     auto target_cluster= soft_macros[nets[path_net_map[i]].terminals.second].GetCluster();
     PinAccess src_pin = NONE;
     int last_edge_id = -1;
     const float net_weight = nets[path_net_map[i]].weight;
+    const int src_cluster_id = nets[path_net_map[i]].src_cluster_id;
+    const int target_cluster_id = nets[path_net_map[i]].target_cluster_id;
     for (auto& edge_id : nets[path_net_map[i]].edge_paths[path_net_path_map[i]]) {
       auto& edge = edge_list[edge_id];
       last_edge_id = edge_id;
-      auto cluster = soft_macros[vertex_list[edge.terminals.first].macro_id].GetCluster();
+      Cluster* cluster = nullptr;
+      if (vertex_list[edge.terminals.first].macro_id != -1)
+        cluster = soft_macros[vertex_list[edge.terminals.first].macro_id].GetCluster();
       if (src_pin == NONE) {
         src_pin = Opposite(edge.pin_access); 
-        if (cluster != nullptr)
-          cluster->SetPinAccess(edge.pin_access, net_weight);
+        if (cluster != nullptr) {
+          std::cout << "target_cluster_id : " << target_cluster_id << std::endl;  
+          cluster->SetPinAccess(target_cluster_id, edge.pin_access, net_weight);
+        }
       }
       if (cluster != nullptr)
         cluster->AddBoundaryConnection(src_pin, edge.pin_access, net_weight);
     }
-    if (target_cluster != nullptr)
-      target_cluster->SetPinAccess(Opposite(edge_list[last_edge_id].pin_access), net_weight);
+    if (target_cluster != nullptr && last_edge_id >= 0) {
+      std::cout << "src_cluster_id : " << src_cluster_id << std::endl;
+      std::cout << "target cluster : " << target_cluster->GetName() << std::endl;
+      std::cout << "pin access : " << to_string(Opposite(edge_list[last_edge_id].pin_access)) << std::endl;
+      std::cout << "net weight : " << net_weight << std::endl;
+      target_cluster->SetPinAccess(src_cluster_id, Opposite(edge_list[last_edge_id].pin_access), net_weight);
+      std::cout << "finish src_cluster_id" << std::endl;
+    }
+    std::cout << "finish path " << i << std::endl;
   }
   // closing the model
   mycplex.clear();
@@ -567,7 +847,7 @@ bool CalNetPaths(std::vector<SoftMacro>& soft_macros, // placed soft macros
 void GetVerticesInRect(const std::vector<float>& x_grid,
                        const std::vector<float>& y_grid,
                        const Rect& rect,
-                       int& x_start, int& x_end, int& y_start, int y_end) 
+                       int& x_start, int& x_end, int& y_start, int& y_end) 
 {
   GetVerticesInSegment(x_grid, rect.xMin(), rect.xMax(), x_start, x_end);
   GetVerticesInSegment(y_grid, rect.yMin(), rect.yMax(), y_start, y_end);
@@ -590,7 +870,7 @@ void GetVerticesInSegment(const std::vector<float>& grid,
     start_idx++;
   // calculate end_idx
   while (end_idx < grid.size() &&
-         grid[end_idx] >= end_point)
+         grid[end_idx] <= end_point)
     end_idx++;
 }
 
