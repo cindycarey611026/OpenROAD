@@ -16,4 +16,6 @@ floorplan.initFloorplan(helpers.make_rect(design, 0, 0, 1000, 1000),
 
 floorplan.makeTracks()
 
-design.writeDef("results/make_tracks1.py.def")
+def_file = helpers.make_result_file("make_tracks1.def")
+design.writeDef(def_file)
+helpers.diff_files('make_tracks1.defok', def_file)
