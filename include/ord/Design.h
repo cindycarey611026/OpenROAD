@@ -49,6 +49,10 @@ namespace ant {
   class AntennaChecker;
 }
 
+namespace grt {
+  class GlobalRouter;
+}
+
 namespace ord {
 
 class Tech;
@@ -81,6 +85,7 @@ class Design
   // Services
   ifp::InitFloorplan* getFloorplan();
   ant::AntennaChecker *getAntennaChecker();
+  grt::GlobalRouter* getGlobalRouter();
 
  private:
   Tech* tech_;
