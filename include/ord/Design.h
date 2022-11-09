@@ -61,6 +61,10 @@ namespace gpl {
 class Replace;
 }
 
+namespace dpl {
+class Opendp;
+}
+
 namespace ord {
 
 class Tech;
@@ -94,6 +98,7 @@ class Design
   ant::AntennaChecker* getAntennaChecker();
   grt::GlobalRouter* getGlobalRouter();
   gpl::Replace* getReplace();
+  dpl::Opendp* getOpendp();
 
  private:
   Tech* tech_;
