@@ -81,6 +81,10 @@ namespace cts {
 class TritonCTS;
 }
 
+namespace triton_route {
+class TritonRoute;
+}
+
 namespace ord {
 
 class Tech;
@@ -119,6 +123,7 @@ class Design
   ppl::IOPlacer* getIOPlacer();
   tap::Tapcell* getTapcell();
   cts::TritonCTS* getTritonCts();
+  triton_route::TritonRoute* getTritonRoute();
 
  private:
   Tech* tech_;
