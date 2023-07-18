@@ -33,7 +33,7 @@
 //
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "IOPlacerRenderer.h"
+#include "ppl/IOPlacerRenderer.h"
 
 namespace ppl {
 
@@ -43,9 +43,8 @@ IOPlacerRenderer::IOPlacerRenderer(IOPlacer* ioplacer)
   gui::Gui::get()->registerRenderer(this);
 }
 
-void IOPlacerRenderer::drawAnnealingState(gui::Painter& painter)
+void IOPlacerRenderer::drawPoint(std::string point, gui::Painter& painter)
 {
-  
 }
 
 }
