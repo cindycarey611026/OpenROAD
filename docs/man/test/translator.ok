@@ -1,3 +1,33 @@
+File linked from /workspace/src/ant/README.md to /workspace/docs/man/md/man2/ant.md
+ERROR: README.md not found in ../src/cmake
+File linked from /workspace/src/cts/README.md to /workspace/docs/man/md/man2/cts.md
+ERROR: README.md not found in ../src/dbSta
+File linked from /workspace/src/dft/README.md to /workspace/docs/man/md/man2/dft.md
+File linked from /workspace/src/dpl/README.md to /workspace/docs/man/md/man2/dpl.md
+ERROR: README.md not found in ../src/dpo
+File linked from /workspace/src/drt/README.md to /workspace/docs/man/md/man2/drt.md
+ERROR: README.md not found in ../src/dst
+File linked from /workspace/src/fin/README.md to /workspace/docs/man/md/man2/fin.md
+File linked from /workspace/src/gpl/README.md to /workspace/docs/man/md/man2/gpl.md
+File linked from /workspace/src/grt/README.md to /workspace/docs/man/md/man2/grt.md
+File linked from /workspace/src/gui/README.md to /workspace/docs/man/md/man2/gui.md
+File linked from /workspace/src/ifp/README.md to /workspace/docs/man/md/man2/ifp.md
+File linked from /workspace/src/mpl/README.md to /workspace/docs/man/md/man2/mpl.md
+File linked from /workspace/src/mpl2/README.md to /workspace/docs/man/md/man2/mpl2.md
+File linked from /workspace/src/odb/README.md to /workspace/docs/man/md/man2/odb.md
+File linked from /workspace/src/pad/README.md to /workspace/docs/man/md/man2/pad.md
+File linked from /workspace/src/par/README.md to /workspace/docs/man/md/man2/par.md
+File linked from /workspace/src/pdn/README.md to /workspace/docs/man/md/man2/pdn.md
+File linked from /workspace/src/ppl/README.md to /workspace/docs/man/md/man2/ppl.md
+File linked from /workspace/src/psm/README.md to /workspace/docs/man/md/man2/psm.md
+File linked from /workspace/src/rcx/README.md to /workspace/docs/man/md/man2/rcx.md
+File linked from /workspace/src/rmp/README.md to /workspace/docs/man/md/man2/rmp.md
+File linked from /workspace/src/rsz/README.md to /workspace/docs/man/md/man2/rsz.md
+File linked from /workspace/src/sta/README.md to /workspace/docs/man/md/man2/sta.md
+ERROR: README.md not found in ../src/stt
+File linked from /workspace/src/tap/README.md to /workspace/docs/man/md/man2/tap.md
+File linked from /workspace/src/upf/README.md to /workspace/docs/man/md/man2/upf.md
+ERROR: README.md not found in ../src/utl
 ant.md
 Names: 1,        Desc: 1,        Syn: 1,        Options: 1,        Args: 1
 cts.md
@@ -47,3 +77,61 @@ Names: 5,        Desc: 5,        Syn: 5,        Options: 5,        Args: 5
 upf.md
 Names: 8,        Desc: 8,        Syn: 8,        Options: 8,        Args: 8
 ./man/md/man2/utl.md doesn't exist. Continuing
+Processing ../src/ant/messages.txt
+Info: 2, Warn: 4, Error: 3
+Processing ../src/cts/messages.txt
+Info: 51, Warn: 10, Error: 25
+Processing ../src/dbSta/messages.txt
+Info: 0, Warn: 7, Error: 3
+Processing ../src/dft/messages.txt
+Info: 1, Warn: 3, Error: 2
+Processing ../src/dpl/messages.txt
+Info: 7, Warn: 4, Error: 20
+Processing ../src/dpo/messages.txt
+Info: 47, Warn: 7, Error: 11
+Processing ../src/drt/messages.txt
+Info: 78, Warn: 113, Error: 170
+Processing ../src/dst/messages.txt
+Info: 1, Warn: 18, Error: 9
+Processing ../src/fin/messages.txt
+Info: 5, Warn: 1, Error: 4
+Processing ../src/gpl/messages.txt
+Info: 73, Warn: 10, Error: 13
+Processing ../src/grt/messages.txt
+Info: 29, Warn: 42, Error: 96
+Processing ../src/gui/messages.txt
+Info: 1, Warn: 32, Error: 64
+Processing ../src/ifp/messages.txt
+Info: 2, Warn: 6, Error: 17
+Processing ../src/mpl/messages.txt
+Info: 12, Warn: 7, Error: 9
+Processing ../src/mpl2/messages.txt
+Info: 11, Warn: 4, Error: 20
+Processing ../src/odb/messages.txt
+Info: 63, Warn: 200, Error: 129
+Processing ../src/pad/messages.txt
+Info: 18, Warn: 59, Error: 355
+Processing ../src/par/messages.txt
+Info: 143, Warn: 35, Error: 16
+Processing ../src/pdn/messages.txt
+Info: 3, Warn: 18, Error: 89
+Processing ../src/ppl/messages.txt
+Info: 20, Warn: 17, Error: 68
+Processing ../src/psm/messages.txt
+Info: 10, Warn: 18, Error: 43
+Processing ../src/rcx/messages.txt
+Info: 92, Warn: 63, Error: 28
+Processing ../src/rmp/messages.txt
+Info: 9, Warn: 5, Error: 10
+Processing ../src/rsz/messages.txt
+Info: 36, Warn: 21, Error: 25
+Processing ../src/stt/messages.txt
+Info: 0, Warn: 0, Error: 7
+Processing ../src/tap/messages.txt
+Info: 5, Warn: 4, Error: 9
+Processing ../src/upf/messages.txt
+Info: 0, Warn: 29, Error: 8
+Processing ../src/utl/messages.txt
+Info: 1, Warn: 0, Error: 9
+Processing ../messages.txt
+Info: 3, Warn: 7, Error: 37
