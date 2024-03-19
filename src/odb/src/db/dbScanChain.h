@@ -47,8 +47,8 @@ class dbScanPartition;
 class _dbScanPartition;
 template <class T>
 class dbTable;
-class _dbScanInst;
-class dbBTerm;
+class _dbScanList;
+class dbScanPin;
 
 class _dbScanChain : public _dbObject
 {
@@ -67,22 +67,21 @@ class _dbScanChain : public _dbObject
   void out(dbDiff& diff, char side, const char* field) const;
   dbObjectTable* getObjectTable(dbObjectType type);
   // User Code Begin Methods
-  static dbBTerm* getPin(_dbScanChain* scan_chain,
-                         dbId<dbBTerm> _dbScanChain::*field);
-  static void setPin(_dbScanChain* scan_chain,
-                     dbId<dbBTerm> _dbScanChain::*field,
-                     dbBTerm* pin);
+  std::variant<dbBTerm*, dbITerm*> getPin(dbId<dbScanPin> scan_pin_id);
+  void setPin(dbId<dbScanPin> _dbScanChain::*field, dbBTerm* pin);
+  void setPin(dbId<dbScanPin> _dbScanChain::*field, dbITerm* pin);
   // User Code End Methods
 
   std::string name_;
-  dbId<dbBTerm> scan_in_;
-  dbId<dbBTerm> scan_out_;
-  dbId<dbBTerm> scan_enable_;
-  std::string test_mode_;
+  dbId<dbScanPin> scan_in_;
+  dbId<dbScanPin> scan_out_;
+  dbId<dbScanPin> scan_enable_;
+  dbId<dbScanPin> test_mode_;
+  std::string test_mode_name_;
 
   dbTable<_dbScanPartition>* scan_partitions_;
 
-  dbTable<_dbScanInst>* scan_insts_;
+  dbTable<_dbScanList>* scan_lists_;
 };
 dbIStream& operator>>(dbIStream& stream, _dbScanChain& obj);
 dbOStream& operator<<(dbOStream& stream, const _dbScanChain& obj);
