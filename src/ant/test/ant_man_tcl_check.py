@@ -23,6 +23,7 @@ for path in glob.glob("./src/*/src/*tcl") + include:
 
     # exclude these dirs which are not compiled in man (do not have readmes).
     tool_dir = os.path.dirname(os.path.dirname(path))
+    if module not in tool_dir: continue
     if "odb" in tool_dir: tool_dir = './src/odb'
     if not os.path.exists(f"{tool_dir}/README.md"): continue
     if re.search(f".*{'|'.join(e for e in exclude)}.*", path): continue
