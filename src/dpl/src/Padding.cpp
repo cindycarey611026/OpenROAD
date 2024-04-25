@@ -33,6 +33,8 @@
 
 #include "Padding.h"
 
+#include "Objects.h"
+
 namespace dpl {
 
 void Padding::setPaddingGlobal(int left, int right)
