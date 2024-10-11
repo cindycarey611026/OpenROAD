@@ -38,9 +38,10 @@
 #ifndef EXTVIAMODEL_H
 #define EXTVIAMODEL_H
 
-#include "odb/array1.h"
-#include "odb/odb.h"
-#include "odb/parse.h"
+#include "odb/util.h"
+#include "util.h"
+// #include "array1.h"
+// #include "parse.h"
 
 namespace utl {
 class Logger;
