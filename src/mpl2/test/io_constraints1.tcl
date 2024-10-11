@@ -10,7 +10,6 @@ read_liberty "./testcases/macro_only.lib"
 
 read_verilog "./testcases/io_constraints1.v"
 link_design "io_constraints1"
-
 read_def "./testcases/io_constraints1.def" -floorplan_initialize
 
 # Run random PPL to incorporate the constraints into ODB
