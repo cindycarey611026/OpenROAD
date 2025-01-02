@@ -50,6 +50,7 @@ class dbTable;
 class _dbGDSBox;
 class _dbGDSPath;
 class _dbGDSSRef;
+class _dbGDSARef;
 class _dbGDSText;
 
 class _dbGDSStructure : public _dbObject
@@ -79,6 +80,8 @@ class _dbGDSStructure : public _dbObject
   dbTable<_dbGDSPath>* paths_;
 
   dbTable<_dbGDSSRef>* srefs_;
+
+  dbTable<_dbGDSARef>* arefs_;
 
   dbTable<_dbGDSText>* texts_;
 };
