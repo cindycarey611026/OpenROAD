@@ -44,6 +44,8 @@ namespace drt {
 class AbstractPAGraphics
 {
  public:
+  virtual ~AbstractPAGraphics() = default;
+
   virtual void startPin(frBPin* pin,
                         frInstTerm* inst_term,
                         std::set<frInst*, frBlockObjectComp>* inst_class)
