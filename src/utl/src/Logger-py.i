@@ -38,6 +38,7 @@
 %{
 
 #include "utl/Logger.h"
+#include "utl/Progress.h"
 #include "LoggerCommon.h"
 
 namespace ord {
