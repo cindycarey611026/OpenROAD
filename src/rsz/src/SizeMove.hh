@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2025-2025, The OpenROAD Authors
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -18,7 +21,6 @@
 #include "sta/Parasitics.hh"
 #include "sta/PathExpanded.hh"
 #include "sta/Path.hh"
-#include "sta/PortDirection.hh"
 #include "sta/Sdc.hh"
 #include "sta/TimingArc.hh"
 #include "sta/Units.hh"
@@ -36,18 +38,10 @@ class SizeMove : public BaseMove
 public:
     using BaseMove::BaseMove;
 
-    void init() override;
-
     bool doMove(const Path* drvr_path,
                const int drvr_index,
                PathExpanded* expanded) override;
-    void undoMove(int num=0) override;
 
-    double deltaSlack() override;
-    double deltaPower() override;
-    double deltaArea() override;
-
-    void clear() override;
 private:
     LibertyCell* upsizeCell(LibertyPort* in_port,
                          LibertyPort* drvr_port,
@@ -58,10 +52,6 @@ private:
                      const LibertyCell* replacement,
                      const bool journal);
     void journalMove(Instance* inst);
-
-
-    Map<Instance*, LibertyCell*> resized_inst_map_;
-    InstanceSet all_sized_inst_set_;
 
 
 };
